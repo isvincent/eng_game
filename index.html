@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d6b50" />
+  <title>芽語探險：24 個英文單字任務</title>
+  <style>
+    :root{
+      --forest:#155a45;
+      --forest-2:#0f4537;
+      --leaf:#46a758;
+      --lime:#a7d948;
+      --sun:#ffd85a;
+      --peach:#ff9f68;
+      --sky:#86d8f3;
+      --berry:#e96b8d;
+      --ink:#16302a;
+      --muted:#5f746e;
+      --cream:#fffbea;
+      --paper:#ffffff;
+      --line:#dce7de;
+      --shadow:0 12px 30px rgba(18,67,51,.14);
+      --radius:24px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255,216,90,.28), transparent 25%),
+        radial-gradient(circle at 90% 20%, rgba(134,216,243,.30), transparent 24%),
+        linear-gradient(180deg,#f9ffe9 0%,#f5fbff 55%,#fffaf0 100%);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .skip-link{position:fixed;left:12px;top:-60px;z-index:999;background:#fff;padding:10px 14px;border-radius:12px;box-shadow:var(--shadow)}
+    .skip-link:focus{top:12px}
+    .floating-leaves{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+    .leaf-float{position:absolute;width:18px;height:11px;background:rgba(70,167,88,.22);border-radius:100% 0 100% 0;animation:drift 13s linear infinite}
+    .leaf-float:nth-child(1){left:6%;animation-delay:-3s}.leaf-float:nth-child(2){left:22%;animation-delay:-8s;transform:scale(.7)}
+    .leaf-float:nth-child(3){left:48%;animation-delay:-1s;transform:scale(1.2)}.leaf-float:nth-child(4){left:72%;animation-delay:-10s}
+    .leaf-float:nth-child(5){left:92%;animation-delay:-6s;transform:scale(.8)}
+    @keyframes drift{0%{top:-40px;rotate:0deg}100%{top:110vh;rotate:540deg;translate:80px 0}}
+    @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,216,90,.25)}50%{box-shadow:0 0 0 12px rgba(255,216,90,0)}}
+    @keyframes pop{0%{transform:scale(.75);opacity:0}100%{transform:scale(1);opacity:1}}
+    @keyframes march{0%,100%{transform:translateX(0) rotate(-2deg)}50%{transform:translateX(8px) rotate(2deg)}}
+
+    .app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+    .sidebar{
+      position:sticky;top:0;height:100vh;padding:24px 18px;background:linear-gradient(180deg,var(--forest),var(--forest-2));color:#fff;overflow:auto;z-index:20;
+      box-shadow:12px 0 35px rgba(15,69,55,.18)
+    }
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:24px}
+    .brand-mark{width:48px;height:48px;border-radius:50%;background:var(--sun);position:relative;box-shadow:inset 0 -7px 0 rgba(0,0,0,.08)}
+    .brand-mark:before{content:"";position:absolute;width:18px;height:28px;border-radius:50% 50% 55% 45%;background:var(--leaf);left:26px;top:-8px;transform:rotate(35deg)}
+    .brand h1{font-size:18px;margin:0}.brand small{display:block;opacity:.72;margin-top:3px}
+    .nav{display:grid;gap:8px}
+    .nav-btn{border:0;background:transparent;color:#fff;text-align:left;padding:13px 14px;border-radius:16px;display:flex;align-items:center;gap:11px;font-weight:800;opacity:.84;transition:.2s}
+    .nav-btn:hover,.nav-btn.active{opacity:1;background:rgba(255,255,255,.14);transform:translateX(3px)}
+    .nav-icon{font-size:20px;width:26px;text-align:center}
+    .side-progress{margin-top:24px;padding:16px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:18px}
+    .side-progress strong{display:flex;justify-content:space-between;font-size:14px}
+    .bar{height:10px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin-top:10px}
+    .bar > span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--lime));border-radius:inherit;transition:.6s}
+    .sound-toggle{margin-top:14px;width:100%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:10px;font-weight:700}
+    .tiny-team{display:flex;justify-content:center;gap:6px;margin-top:18px;height:62px;align-items:flex-end}
+    .bud{width:22px;height:35px;border-radius:45% 45% 45% 45%;position:relative;animation:march 1.8s ease-in-out infinite;box-shadow:inset 0 -5px rgba(0,0,0,.10)}
+    .bud:before{content:"";position:absolute;width:6px;height:16px;background:#275c3a;left:8px;top:-13px;border-radius:10px}
+    .bud:after{content:"";position:absolute;width:13px;height:9px;background:var(--lime);left:9px;top:-17px;border-radius:100% 0 100% 0;rotate:-20deg}
+    .bud:nth-child(1){background:#ff6f7d;animation-delay:-.2s}.bud:nth-child(2){background:#ffd85a;animation-delay:-.7s;height:41px}.bud:nth-child(3){background:#88d9f4;animation-delay:-1.1s}.bud:nth-child(4){background:#b69cf6;animation-delay:-1.4s;height:31px}
+
+    .content{min-width:0;padding:28px 32px 60px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+    .crumb{font-size:14px;color:var(--muted);font-weight:700}
+    .profile-chip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(18,67,51,.08)}
+    .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--sun),var(--peach));font-weight:900}
+    .mobile-menu{display:none;border:0;background:var(--forest);color:#fff;border-radius:12px;padding:10px 12px}
+    .view{display:none;animation:pop .28s ease-out}
+    .view.active{display:block}
+    .hero{position:relative;overflow:hidden;border-radius:32px;background:linear-gradient(120deg,#eaf9c8 0%,#e5fbff 58%,#fff1cc 100%);padding:40px;box-shadow:var(--shadow);min-height:360px;border:1px solid rgba(70,167,88,.18)}
+    .hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:32px;align-items:center}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.76);border:1px solid rgba(21,90,69,.12);padding:8px 12px;border-radius:999px;color:var(--forest);font-weight:900;font-size:13px}
+    .hero h2{font-size:clamp(32px,5vw,60px);line-height:1.02;margin:18px 0 14px;letter-spacing:-2px}
+    .hero h2 span{color:var(--forest)}
+    .hero p{font-size:18px;line-height:1.8;color:#48665e;max-width:660px}
+    .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+    .btn{border:0;border-radius:16px;padding:13px 18px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s;box-shadow:0 8px 18px rgba(18,67,51,.10)}
+    .btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(18,67,51,.16)}
+    .btn.primary{background:var(--forest);color:#fff}.btn.sun{background:var(--sun);color:#483800}.btn.soft{background:#fff;color:var(--forest);border:1px solid var(--line)}
+    .btn.danger{background:#ffe5e5;color:#9b2828}.btn.small{padding:9px 12px;border-radius:12px;font-size:14px}
+    .hero-scene{min-height:290px;position:relative}
+    .hill{position:absolute;left:0;right:0;bottom:0;height:145px;border-radius:50% 50% 16px 16px;background:linear-gradient(180deg,#80c868,#4ca55e);box-shadow:inset 0 12px rgba(255,255,255,.18)}
+    .sun-orb{position:absolute;width:90px;height:90px;border-radius:50%;background:var(--sun);top:12px;right:16px;box-shadow:0 0 0 18px rgba(255,216,90,.18);animation:pulse 3s infinite}
+    .tree{position:absolute;bottom:86px;left:16%;width:34px;height:120px;background:#825b3d;border-radius:20px}
+    .tree:before,.tree:after{content:"";position:absolute;border-radius:50%;background:#4eaa5d;box-shadow:inset 0 -12px rgba(0,0,0,.07)}
+    .tree:before{width:105px;height:105px;left:-38px;top:-55px}.tree:after{width:78px;height:78px;left:8px;top:-28px;background:#65be68}
+    .expedition{position:absolute;left:14%;right:8%;bottom:40px;display:flex;gap:15px;align-items:flex-end;justify-content:center}
+    .creature{width:39px;height:61px;border-radius:48% 48% 42% 42%;position:relative;animation:bob 1.9s ease-in-out infinite;box-shadow:inset 0 -8px rgba(0,0,0,.09),0 8px 10px rgba(40,70,45,.16)}
+    .creature:before{content:"";position:absolute;width:8px;height:30px;background:#315f3e;left:15px;top:-25px;border-radius:10px}
+    .creature .leaf{position:absolute;width:24px;height:14px;background:#77c45e;border-radius:100% 0 100% 0;left:18px;top:-31px;rotate:-18deg}
+    .creature .eye{position:absolute;width:7px;height:9px;background:#182720;border-radius:50%;top:21px}.creature .eye.e1{left:10px}.creature .eye.e2{right:10px}
+    .creature .foot{position:absolute;width:18px;height:7px;border-radius:50%;background:rgba(0,0,0,.18);bottom:-4px}.creature .foot.f1{left:-3px}.creature .foot.f2{right:-3px}
+    .creature.red{background:#ff7780}.creature.yellow{background:#ffd85a;height:72px;animation-delay:-.4s}.creature.blue{background:#73d1ef;animation-delay:-.8s}.creature.purple{background:#b29bf1;height:55px;animation-delay:-1.2s}.creature.orange{background:#ffa66c;height:66px;animation-delay:-1.5s}
+    .word-orbit{position:absolute;right:12%;top:56px;background:#fff;padding:10px 14px;border-radius:16px;font-weight:900;box-shadow:var(--shadow);animation:bob 2.2s infinite}
+    .word-orbit:after{content:"";position:absolute;left:24px;bottom:-8px;border-width:8px 8px 0;border-style:solid;border-color:#fff transparent transparent}
+
+    .section-title{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:36px 0 18px}
+    .section-title h2,.section-title h3{margin:0}.section-title h2{font-size:30px}.section-title p{margin:6px 0 0;color:var(--muted)}
+    .stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px}
+    .stat-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 8px 20px rgba(18,67,51,.08);position:relative;overflow:hidden}
+    .stat-card:after{content:"";position:absolute;width:70px;height:70px;border-radius:50%;right:-25px;bottom:-25px;background:var(--accent,rgba(70,167,88,.14))}
+    .stat-card small{color:var(--muted);font-weight:800}.stat-card strong{display:block;font-size:30px;margin-top:4px}
+    .chapter-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+    .chapter-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;position:relative;overflow:hidden;min-height:168px;box-shadow:0 8px 20px rgba(18,67,51,.06);transition:.2s}
+    .chapter-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+    .chapter-card .num{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:var(--chapter);font-weight:900}
+    .chapter-card h3{font-size:17px;margin:16px 0 6px}.chapter-card p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+    .chapter-card .sprout{position:absolute;width:62px;height:62px;border-radius:50%;background:color-mix(in srgb,var(--chapter) 35%,white);right:-14px;bottom:-12px}
+    .chapter-card .sprout:before{content:"";position:absolute;width:18px;height:38px;background:var(--leaf);left:21px;top:-18px;border-radius:100% 0 100% 0;rotate:25deg}
+
+    .panel{background:#fff;border:1px solid var(--line);border-radius:26px;padding:24px;box-shadow:var(--shadow)}
+    .chapter-tabs,.mode-tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:20px}
+    .tab{border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:999px;font-weight:800;color:var(--muted)}
+    .tab.active{background:var(--forest);color:#fff;border-color:var(--forest)}
+    .word-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .word-card{border:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbfff8);border-radius:20px;padding:18px;text-align:left;position:relative;transition:.2s;min-height:182px}
+    .word-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(18,67,51,.12);border-color:#a8cdb8}
+    .word-card .id{position:absolute;right:14px;top:12px;width:28px;height:28px;border-radius:10px;display:grid;place-items:center;background:#edf4ee;font-size:12px;font-weight:900;color:var(--forest)}
+    .word-card h3{font-size:24px;margin:8px 0 4px;color:var(--forest)}
+    .word-card .pos{font-size:12px;font-weight:900;color:#9d6e1f;background:#fff4ce;padding:4px 8px;border-radius:999px;display:inline-block}
+    .word-card .zh{font-weight:900;margin-top:12px}.word-card .mini{font-size:13px;color:var(--muted);line-height:1.5;margin-top:7px}
+    .mastery-line{height:7px;background:#e8efea;border-radius:999px;overflow:hidden;margin-top:12px}.mastery-line span{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--leaf));width:0}
+    .speak-mini{position:absolute;right:14px;bottom:13px;border:0;width:34px;height:34px;border-radius:50%;background:#e8f7ff;font-size:16px}
+
+    .practice-layout{display:grid;grid-template-columns:1fr 290px;gap:18px}
+    .question-stage{min-height:430px;display:grid;place-items:center;text-align:center;background:linear-gradient(180deg,#f8fff0,#f1fbff);border:1px dashed #b8d2c2;border-radius:24px;padding:24px;position:relative;overflow:hidden}
+    .question-stage:before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:rgba(167,217,72,.16);left:-90px;bottom:-110px}
+    .question-stage:after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(134,216,243,.16);right:-50px;top:-55px}
+    .question-box{position:relative;z-index:1;width:min(680px,100%)}
+    .question-kicker{font-size:13px;font-weight:900;color:var(--forest);letter-spacing:1px;text-transform:uppercase}
+    .question-box h3{font-size:clamp(24px,4vw,38px);line-height:1.4;margin:12px 0 8px}
+    .question-box .hint{color:var(--muted);margin-bottom:20px;line-height:1.7}
+    .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+    .option{border:2px solid #dce9df;background:#fff;border-radius:18px;padding:16px;font-weight:900;color:var(--ink);transition:.18s;min-height:62px}
+    .option:hover{border-color:var(--leaf);transform:translateY(-2px)}
+    .option.correct{background:#dcf7df;border-color:#54ad62;color:#20592b}.option.wrong{background:#ffe0e0;border-color:#e66c6c;color:#8b2626}
+    .feedback{min-height:54px;margin-top:16px;font-weight:900;font-size:16px;line-height:1.6}
+    .feedback.good{color:#2d7b3b}.feedback.bad{color:#ac3636}
+    .practice-side{display:grid;gap:14px;align-content:start}
+    .mini-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
+    .mini-card h4{margin:0 0 10px}.big-number{font-size:34px;font-weight:900;color:var(--forest)}
+    .builder-pool,.builder-answer{display:flex;flex-wrap:wrap;gap:8px;min-height:68px;padding:12px;border-radius:16px;border:1px dashed #aac9b5;margin-top:12px;align-content:flex-start}
+    .builder-answer{background:#fff}.builder-pool{background:#f4f9f4}
+    .token{border:1px solid #c8dbcd;background:#fff;border-radius:12px;padding:8px 11px;font-weight:800;box-shadow:0 3px 8px rgba(18,67,51,.06)}
+
+    .map-shell{position:relative;min-height:620px;border-radius:30px;overflow:hidden;background:linear-gradient(180deg,#bceeff 0%,#e8f9c4 56%,#75bc63 57%,#4d9854 100%);box-shadow:var(--shadow);border:1px solid rgba(21,90,69,.2)}
+    .map-cloud{position:absolute;width:130px;height:44px;border-radius:50px;background:rgba(255,255,255,.85);top:55px;left:8%}.map-cloud:before,.map-cloud:after{content:"";position:absolute;border-radius:50%;background:inherit}.map-cloud:before{width:58px;height:58px;left:20px;top:-25px}.map-cloud:after{width:73px;height:73px;left:57px;top:-35px}
+    .map-cloud.two{left:auto;right:8%;top:115px;transform:scale(.72)}
+    .trail{position:absolute;left:8%;right:8%;bottom:80px;height:410px}
+    .trail-line{position:absolute;left:8%;right:8%;top:44%;height:8px;background:rgba(255,255,255,.72);border-radius:999px;transform:rotate(-8deg);box-shadow:0 3px 0 rgba(70,120,65,.2)}
+    .level-node{position:absolute;width:128px;min-height:120px;border:0;border-radius:28px;background:#fff;padding:15px 10px;box-shadow:0 12px 25px rgba(28,80,55,.23);font-weight:900;transition:.2s;color:var(--ink)}
+    .level-node:hover:not(:disabled){transform:translateY(-6px) scale(1.03)}
+    .level-node .level-icon{display:block;font-size:32px;margin-bottom:4px}.level-node small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.level-node.locked{filter:grayscale(.9);opacity:.7}.level-node.complete{outline:5px solid rgba(255,216,90,.7)}
+    .level-node:nth-of-type(1){left:3%;bottom:55px}.level-node:nth-of-type(2){left:23%;bottom:190px}.level-node:nth-of-type(3){left:43%;bottom:80px}.level-node:nth-of-type(4){left:63%;bottom:220px}.level-node:nth-of-type(5){right:3%;bottom:95px}
+    .map-caption{position:absolute;left:24px;top:22px;background:rgba(255,255,255,.88);padding:14px 18px;border-radius:18px;max-width:460px;box-shadow:0 8px 20px rgba(18,67,51,.12)}
+    .map-caption strong{display:block;font-size:20px}.map-caption span{font-size:13px;color:var(--muted)}
+
+    .quiz-shell{display:grid;grid-template-columns:1fr 260px;gap:18px}.quiz-progress{height:12px;background:#e5ece7;border-radius:999px;overflow:hidden}.quiz-progress span{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--leaf),var(--sun));width:0;transition:.4s}
+    .quiz-question{padding:30px;min-height:390px;display:flex;flex-direction:column;justify-content:center}
+    .quiz-question h3{font-size:34px;line-height:1.4;margin:12px 0}.quiz-meta{display:flex;justify-content:space-between;color:var(--muted);font-weight:800}
+    .result-badge{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;margin:0 auto;background:conic-gradient(var(--leaf) calc(var(--score)*1%),#e5ece7 0);position:relative}.result-badge:after{content:"";position:absolute;inset:14px;border-radius:50%;background:#fff}.result-badge strong{position:relative;z-index:1;font-size:34px;color:var(--forest)}
+
+    .dashboard-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.ring-wrap{display:grid;grid-template-columns:170px 1fr;gap:24px;align-items:center}.ring{width:160px;height:160px;border-radius:50%;background:conic-gradient(var(--leaf) calc(var(--p)*1%),#e5ece7 0);display:grid;place-items:center}.ring:before{content:"";width:124px;height:124px;border-radius:50%;background:#fff;position:absolute}.ring{position:relative}.ring strong{position:relative;font-size:32px;color:var(--forest)}
+    .mastery-table{display:grid;gap:9px}.mastery-row{display:grid;grid-template-columns:120px 1fr 48px;gap:10px;align-items:center;font-size:13px}.mastery-row strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mastery-row .meter{height:9px;border-radius:999px;background:#e7eee9;overflow:hidden}.mastery-row .meter span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--sky),var(--leaf));width:0}.activity-list{display:grid;gap:10px;max-height:425px;overflow:auto}.activity{display:grid;grid-template-columns:40px 1fr;gap:10px;padding:11px;background:#f7faf7;border-radius:14px}.activity .dot{width:36px;height:36px;border-radius:12px;background:#e5f5e7;display:grid;place-items:center}.activity strong{font-size:14px}.activity small{display:block;color:var(--muted);margin-top:3px}
+    .chapter-bars{display:grid;gap:14px}.chapter-bar{display:grid;grid-template-columns:100px 1fr 48px;gap:10px;align-items:center}.chapter-bar .track{height:14px;border-radius:999px;background:#e7eee9;overflow:hidden}.chapter-bar .fill{height:100%;border-radius:inherit;background:var(--bar-color);width:0;transition:.6s}
+
+    .modal{position:fixed;inset:0;background:rgba(5,28,22,.64);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}.modal.open{display:flex}.modal-card{width:min(760px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:28px;padding:26px;position:relative;animation:pop .25s ease-out}.modal-close{position:absolute;right:16px;top:16px;border:0;background:#edf2ee;width:38px;height:38px;border-radius:50%;font-size:22px}.modal-word{font-size:48px;margin:8px 0;color:var(--forest)}.modal-ipa{color:var(--muted);font-weight:700}.example-box{background:#f5fbf3;border-left:5px solid var(--leaf);padding:16px;border-radius:16px;margin-top:18px;line-height:1.8}.tip-box{background:#fff7d9;border:1px solid #f2db86;padding:15px;border-radius:16px;margin-top:14px;line-height:1.7}.collocations{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{background:#e9f5ff;border:1px solid #c3e4f5;border-radius:999px;padding:7px 10px;font-size:13px;font-weight:800}
+    .toast{position:fixed;right:24px;bottom:24px;background:#163f31;color:#fff;padding:14px 18px;border-radius:16px;box-shadow:var(--shadow);z-index:200;transform:translateY(30px);opacity:0;pointer-events:none;transition:.25s}.toast.show{transform:none;opacity:1}
+    .empty{text-align:center;padding:42px;color:var(--muted)}
+    .hidden{display:none!important}
+
+    @media(max-width:1120px){.chapter-grid{grid-template-columns:repeat(3,1fr)}.word-grid{grid-template-columns:repeat(3,1fr)}.stat-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:fixed;left:-280px;width:260px;transition:.25s}.sidebar.open{left:0}.content{padding:18px}.mobile-menu{display:inline-flex}.hero-grid,.practice-layout,.quiz-shell,.dashboard-grid{grid-template-columns:1fr}.hero{padding:28px}.hero-scene{min-height:250px}.word-grid{grid-template-columns:repeat(2,1fr)}.chapter-grid{grid-template-columns:repeat(2,1fr)}.practice-side{grid-template-columns:repeat(3,1fr)}.level-node{transform:scale(.85)}.level-node:hover:not(:disabled){transform:translateY(-5px) scale(.9)}}
+    @media(max-width:620px){.content{padding:14px}.topbar{margin-bottom:14px}.profile-chip span{display:none}.hero{padding:23px}.hero h2{letter-spacing:-1px}.hero-scene{min-height:225px}.sun-orb{width:65px;height:65px}.word-orbit{right:4%;top:35px}.stat-grid,.word-grid,.chapter-grid{grid-template-columns:1fr}.options{grid-template-columns:1fr}.practice-side{grid-template-columns:1fr}.panel{padding:16px}.map-shell{min-height:760px}.trail{inset:120px 10px 30px}.trail-line{display:none}.level-node{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:90%;margin:18px auto;display:block;transform:none}.level-node:hover:not(:disabled){transform:translateY(-3px)}.ring-wrap{grid-template-columns:1fr;text-align:center}.ring{margin:auto}.mastery-row{grid-template-columns:90px 1fr 40px}.chapter-bar{grid-template-columns:80px 1fr 42px}.modal-word{font-size:38px}}
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<div class="floating-leaves" aria-hidden="true"><i class="leaf-float"></i><i class="leaf-float"></i><i class="leaf-float"></i><i class="leaf-float"></i><i class="leaf-float"></i></div>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="主選單">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"></div><div><h1>芽語探險</h1><small>Sprout Word Quest</small></div></div>
+    <nav class="nav">
+      <button class="nav-btn active" data-view="home"><span class="nav-icon">🏕️</span>探險基地</button>
+      <button class="nav-btn" data-view="lesson"><span class="nav-icon">📚</span>單字培育所</button>
+      <button class="nav-btn" data-view="practice"><span class="nav-icon">🌱</span>練習花園</button>
+      <button class="nav-btn" data-view="map"><span class="nav-icon">🗺️</span>關卡地圖</button>
+      <button class="nav-btn" data-view="quiz"><span class="nav-icon">🏆</span>總任務測驗</button>
+      <button class="nav-btn" data-view="dashboard"><span class="nav-icon">📊</span>學習儀表板</button>
+    </nav>
+    <div class="side-progress">
+      <strong><span>整體培育度</span><span id="sideProgressText">0%</span></strong>
+      <div class="bar"><span id="sideProgressBar"></span></div>
+      <button class="sound-toggle" id="soundToggle">🔊 音效開啟</button>
+    </div>
+    <div class="tiny-team" aria-hidden="true"><i class="bud"></i><i class="bud"></i><i class="bud"></i><i class="bud"></i></div>
+  </aside>
+
+  <main class="content" id="main">
+    <div class="topbar">
+      <button class="mobile-menu" id="mobileMenu" aria-label="開啟選單">☰</button>
+      <div class="crumb" id="crumb">探險基地 / 今日任務</div>
+      <div class="profile-chip"><div class="avatar" id="avatar">V</div><span id="profileName">未命名探險員</span></div>
+    </div>
+
+    <section class="view active" id="homeView">
+      <div class="hero">
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow">🌿 高一英文 × 情境探險 × 24 個核心單字</span>
+            <h2>種下單字，<br><span>讓城市重新發芽。</span></h2>
+            <p>和原創芽苗夥伴踏上五區任務：先理解、再練習、通過關卡，最後用完整句子拯救城市生態。每一次作答、聆聽與複習都會留下學習紀錄。</p>
+            <div class="cta-row"><button class="btn primary" id="startAdventure">開始今日探險 →</button><button class="btn soft" data-go="dashboard">查看學習成果</button></div>
+          </div>
+          <div class="hero-scene" aria-label="芽苗探險隊插畫">
+            <div class="sun-orb"></div><div class="tree"></div><div class="hill"></div><div class="word-orbit" id="orbitWord">progress</div>
+            <div class="expedition">
+              <div class="creature red"><i class="leaf"></i><i class="eye e1"></i><i class="eye e2"></i><i class="foot f1"></i><i class="foot f2"></i></div>
+              <div class="creature yellow"><i class="leaf"></i><i class="eye e1"></i><i class="eye e2"></i><i class="foot f1"></i><i class="foot f2"></i></div>
+              <div class="creature blue"><i class="leaf"></i><i class="eye e1"></i><i class="eye e2"></i><i class="foot f1"></i><i class="foot f2"></i></div>
+              <div class="creature purple"><i class="leaf"></i><i class="eye e1"></i><i class="eye e2"></i><i class="foot f1"></i><i class="foot f2"></i></div>
+              <div class="creature orange"><i class="leaf"></i><i class="eye e1"></i><i class="eye e2"></i><i class="foot f1"></i><i class="foot f2"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title"><div><h2>今日任務概況</h2><p>資料只儲存在這台裝置的瀏覽器中。</p></div><button class="btn small soft" id="editName">✏️ 設定探險員名稱</button></div>
+      <div class="stat-grid">
+        <div class="stat-card" style="--accent:rgba(70,167,88,.18)"><small>已看過單字</small><strong id="homeViewed">0 / 24</strong></div>
+        <div class="stat-card" style="--accent:rgba(134,216,243,.22)"><small>練習正確率</small><strong id="homeAccuracy">0%</strong></div>
+        <div class="stat-card" style="--accent:rgba(255,216,90,.26)"><small>已精熟單字</small><strong id="homeMastered">0</strong></div>
+        <div class="stat-card" style="--accent:rgba(233,107,141,.18)"><small>最佳連續答對</small><strong id="homeStreak">0</strong></div>
+      </div>
+
+      <div class="section-title"><div><h2>五區探險路線</h2><p>每區依主題整合單字、例句與情境任務。</p></div></div>
+      <div class="chapter-grid" id="homeChapters"></div>
+    </section>
+
+    <section class="view" id="lessonView">
+      <div class="section-title"><div><h2>單字培育所</h2><p>點開卡片查看中文義、詞性、記憶提示、搭配詞與情境例句；喇叭可播放英文。</p></div><button class="btn small sun" id="speakChapter">🔊 朗讀本區單字</button></div>
+      <div class="panel">
+        <div class="chapter-tabs" id="lessonTabs"></div>
+        <div class="word-grid" id="wordGrid"></div>
+      </div>
+    </section>
+
+    <section class="view" id="practiceView">
+      <div class="section-title"><div><h2>練習花園</h2><p>四種練習模式會自動調整題目，錯題也會提高出現機率。</p></div></div>
+      <div class="mode-tabs" id="practiceTabs">
+        <button class="tab active" data-mode="meaning">中英配對</button>
+        <button class="tab" data-mode="listening">聽音辨字</button>
+        <button class="tab" data-mode="cloze">情境填空</button>
+        <button class="tab" data-mode="builder">句子拼圖</button>
+      </div>
+      <div class="practice-layout">
+        <div class="panel question-stage"><div class="question-box" id="practiceBox"></div></div>
+        <div class="practice-side">
+          <div class="mini-card"><h4>本次連續答對</h4><div class="big-number" id="practiceStreak">0</div><small>連續答對會讓芽苗加速成長。</small></div>
+          <div class="mini-card"><h4>本次正確率</h4><div class="big-number" id="practiceAccuracy">0%</div><small id="practiceCount">尚未作答</small></div>
+          <div class="mini-card"><h4>複習策略</h4><p style="color:var(--muted);font-size:14px;line-height:1.7;margin:0">先聽發音，再用中文義預測英文，最後把單字放回完整句子中。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="mapView">
+      <div class="section-title"><div><h2>關卡地圖</h2><p>每區 6 題，達 70% 會解鎖下一區。第五區完成後可挑戰總任務。</p></div><button class="btn small soft" data-go="lesson">先回培育所複習</button></div>
+      <div class="map-shell">
+        <div class="map-cloud"></div><div class="map-cloud two"></div>
+        <div class="map-caption"><strong>城市復甦進度</strong><span>從成長草原一路前往緊急任務峰。</span></div>
+        <div class="trail"><div class="trail-line"></div><div id="levelNodes"></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="quizView">
+      <div class="section-title"><div><h2>總任務測驗</h2><p>20 題綜合測驗，包含字義、發音辨識與句子應用。</p></div></div>
+      <div id="quizIntro" class="panel" style="text-align:center;padding:50px 24px">
+        <div style="font-size:64px">🚀</div><h2>準備啟動城市復甦核心</h2><p style="color:var(--muted);line-height:1.8">建議先完成五區關卡。測驗開始後可逐題作答，結果會記錄至學習儀表板。</p><button class="btn primary" id="beginQuiz">開始 20 題測驗</button>
+      </div>
+      <div id="quizRun" class="quiz-shell hidden">
+        <div class="panel quiz-question" id="quizQuestion"></div>
+        <div class="panel">
+          <div class="quiz-meta"><span>題號</span><strong id="quizCounter">1 / 20</strong></div>
+          <div class="quiz-progress" style="margin:12px 0 26px"><span id="quizBar"></span></div>
+          <h3 style="margin:0">目前得分</h3><div class="big-number" id="quizScore">0</div>
+          <p style="color:var(--muted);line-height:1.7">請依第一直覺作答；看到回饋後，再大聲念一次正確句子。</p>
+        </div>
+      </div>
+      <div id="quizResult" class="panel hidden" style="text-align:center;padding:42px 24px"></div>
+    </section>
+
+    <section class="view" id="dashboardView">
+      <div class="section-title"><div><h2>學習儀表板</h2><p>用資料找出已精熟與需要再練習的單字。</p></div><div class="cta-row" style="margin:0"><button class="btn small soft" id="exportData">⬇ 匯出學習紀錄</button><button class="btn small danger" id="resetData">重設紀錄</button></div></div>
+      <div class="stat-grid">
+        <div class="stat-card"><small>累計作答</small><strong id="dashAnswers">0</strong></div>
+        <div class="stat-card"><small>整體正確率</small><strong id="dashAccuracy">0%</strong></div>
+        <div class="stat-card"><small>總測驗最佳</small><strong id="dashQuizBest">0%</strong></div>
+        <div class="stat-card"><small>學習活動數</small><strong id="dashActivities">0</strong></div>
+      </div>
+      <div class="dashboard-grid" style="margin-top:18px">
+        <div class="panel"><h3 style="margin-top:0">整體精熟度</h3><div class="ring-wrap"><div class="ring" id="masteryRing" style="--p:0"><strong id="masteryRingText">0%</strong></div><div><h3 id="masteryMessage">芽苗剛剛發芽</h3><p style="color:var(--muted);line-height:1.8">精熟度綜合「閱讀、聆聽、正確作答與錯誤次數」計算。建議每天短時間反覆練習。</p><button class="btn small primary" data-go="practice">開始針對性練習</button></div></div></div>
+        <div class="panel"><h3 style="margin-top:0">各區完成度</h3><div class="chapter-bars" id="chapterBars"></div></div>
+      </div>
+      <div class="dashboard-grid" style="margin-top:18px">
+        <div class="panel"><h3 style="margin-top:0">24 字精熟分布</h3><div class="mastery-table" id="masteryTable"></div></div>
+        <div class="panel"><h3 style="margin-top:0">最近學習活動</h3><div class="activity-list" id="activityList"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="wordModal" role="dialog" aria-modal="true" aria-labelledby="modalWord">
+  <div class="modal-card"><button class="modal-close" id="closeModal" aria-label="關閉">×</button><div id="modalContent"></div></div>
+</div>
+<div class="modal" id="nameModal" role="dialog" aria-modal="true" aria-label="設定探險員名稱">
+  <div class="modal-card" style="max-width:520px"><button class="modal-close" data-close-name aria-label="關閉">×</button><h2>設定探險員名稱</h2><p style="color:var(--muted)">名稱會顯示在本機學習紀錄，不會上傳。</p><input id="nameInput" maxlength="20" placeholder="例如：Vincent" style="width:100%;padding:14px;border:2px solid #cfe0d4;border-radius:14px;margin:12px 0 18px"><button class="btn primary" id="saveName">儲存名稱</button></div>
+</div>
+<div class="modal" id="levelModal" role="dialog" aria-modal="true" aria-label="關卡挑戰"><div class="modal-card" id="levelContent"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const WORDS = [
+ {id:1,word:'progress',ipa:'/ˈprɑːɡres/',pos:'n.',zh:'進步；進展',def:'movement toward a better or more complete state',sentence:'Regular practice leads to steady progress in English.',sentenceZh:'規律練習能讓英文穩定進步。',collocations:['make progress','steady progress','show progress'],tip:'把 pro- 想成「向前」，gress 想成「走步」：向前走，就是進步。',chapter:1},
+ {id:2,word:'preservation',ipa:'/ˌprezərˈveɪʃən/',pos:'n.',zh:'保存；保育',def:'the act of protecting something from damage or loss',sentence:'The preservation of old buildings protects local history.',sentenceZh:'保存老建築能守護地方歷史。',collocations:['historic preservation','wildlife preservation','preservation project'],tip:'preserve（保存）＋ -ation（名詞）＝ preservation。',chapter:1},
+ {id:3,word:'glimpse',ipa:'/ɡlɪmps/',pos:'n./v.',zh:'一瞥；短暫看見',def:'a quick or incomplete look at something',sentence:'I caught a glimpse of a rare bird near the lake.',sentenceZh:'我在湖邊瞥見一隻稀有鳥類。',collocations:['catch a glimpse of','a brief glimpse','glimpse the future'],tip:'想像相機快速閃一下，只看到短短一瞬間。',chapter:1},
+ {id:4,word:'identity',ipa:'/aɪˈdentəti/',pos:'n.',zh:'身分；認同',def:'the qualities and beliefs that make a person or group who they are',sentence:'Language is an important part of cultural identity.',sentenceZh:'語言是文化認同的重要部分。',collocations:['cultural identity','personal identity','identity card'],tip:'identity 裡面藏著 ID，看到 ID 就想到「身分」。',chapter:1},
+ {id:5,word:'development',ipa:'/dɪˈveləpmənt/',pos:'n.',zh:'發展；開發',def:'the process of growing, changing, or becoming more advanced',sentence:'The new transport system supports urban development.',sentenceZh:'新的運輸系統支持都市發展。',collocations:['urban development','economic development','skill development'],tip:'develop（發展）＋ -ment（名詞）＝ development。',chapter:1},
+ {id:6,word:'treasure',ipa:'/ˈtreʒər/',pos:'n./v.',zh:'珍寶；珍惜',def:'something very valuable, or to value something greatly',sentence:'Residents treasure the small park in their neighborhood.',sentenceZh:'居民很珍惜社區裡的小公園。',collocations:['hidden treasure','national treasure','treasure a memory'],tip:'不只寶箱是 treasure，值得珍惜的回憶也可以是 treasure。',chapter:2},
+ {id:7,word:'replace',ipa:'/rɪˈpleɪs/',pos:'v.',zh:'取代；更換',def:'to take the place of something or put something new in its place',sentence:'Electric buses may replace older vehicles.',sentenceZh:'電動公車可能會取代較老舊的車輛。',collocations:['replace A with B','replace a part','completely replace'],tip:'re-（再次）＋ place（放置）：把新的東西放回原位置。',chapter:2},
+ {id:8,word:'endanger',ipa:'/ɪnˈdeɪndʒər/',pos:'v.',zh:'危及；使陷入危險',def:'to put someone or something at risk',sentence:'Pollution can endanger animals and plants.',sentenceZh:'污染可能危及動植物。',collocations:['endanger wildlife','endanger lives','seriously endanger'],tip:'danger 是危險；en- 讓它「進入危險狀態」。',chapter:2},
+ {id:9,word:'abundance',ipa:'/əˈbʌndəns/',pos:'n.',zh:'豐富；大量',def:'a very large quantity of something',sentence:'The region has an abundance of natural resources.',sentenceZh:'這個地區擁有豐富的自然資源。',collocations:['an abundance of','in abundance','natural abundance'],tip:'abundant 是「豐富的」，換成名詞就是 abundance。',chapter:2},
+ {id:10,word:'campaign',ipa:'/kæmˈpeɪn/',pos:'n./v.',zh:'運動；宣傳活動',def:'a planned set of activities designed to achieve a goal',sentence:'Students launched a campaign to preserve the river.',sentenceZh:'學生發起一場保護河川的行動。',collocations:['launch a campaign','public campaign','campaign for change'],tip:'campaign 通常不是單一活動，而是一連串為目標而做的行動。',chapter:2},
+ {id:11,word:'conclude',ipa:'/kənˈkluːd/',pos:'v.',zh:'下結論；結束',def:'to decide something after considering the facts, or to end',sentence:'We can conclude that public transport reduces traffic.',sentenceZh:'我們可以下結論，大眾運輸能減少交通流量。',collocations:['conclude that','conclude a meeting','finally conclude'],tip:'想像把資料「關起來」並收尾，就得到結論。',chapter:3},
+ {id:12,word:'transport',ipa:'/ˈtrænspɔːrt/',pos:'n./v.',zh:'運輸；運送',def:'a system or means of carrying people or goods',sentence:'The city needs safe and reliable public transport.',sentenceZh:'城市需要安全又可靠的大眾運輸。',collocations:['public transport','transport goods','transport system'],tip:'trans-（跨越）＋ port（搬運）：把人或物從一地帶到另一地。',chapter:3},
+ {id:13,word:'situated',ipa:'/ˈsɪtʃueɪtɪd/',pos:'adj.',zh:'位於；坐落在',def:'located in a particular place or position',sentence:'The museum is situated near the train station.',sentenceZh:'博物館位於火車站附近。',collocations:['be situated in','centrally situated','beautifully situated'],tip:'看到 situation 可想到「所在情況」；situated 常搭配 be。',chapter:3},
+ {id:14,word:'drown',ipa:'/draʊn/',pos:'v.',zh:'溺水；淹沒',def:'to die under water or to cover something completely with liquid',sentence:'Floodwater can drown seedlings if drainage is poor.',sentenceZh:'排水不良時，洪水可能淹沒幼苗。',collocations:['almost drown','drown in water','drown out a sound'],tip:'drown 的 /aʊ/ 聽起來像往「down」沉下去。',chapter:3},
+ {id:15,word:'spare',ipa:'/sper/',pos:'adj./v.',zh:'多餘的；抽出；免除',def:'extra and available, or to make time or save someone from something',sentence:'We used our spare time to help the community.',sentenceZh:'我們利用空閒時間幫助社區。',collocations:['spare time','spare change','spare a minute'],tip:'spare time 是「多出來可使用的時間」。',chapter:3},
+ {id:16,word:'priceless',ipa:'/ˈpraɪsləs/',pos:'adj.',zh:'無價的；極珍貴的',def:'so valuable that no price can properly describe it',sentence:'Clean air is a priceless resource.',sentenceZh:'乾淨的空氣是無價的資源。',collocations:['priceless treasure','priceless experience','truly priceless'],tip:'price + less 不是「沒價值」，而是貴重到無法標價。',chapter:4},
+ {id:17,word:'relieve',ipa:'/rɪˈliːv/',pos:'v.',zh:'減輕；緩解',def:'to reduce pain, pressure, worry, or an unpleasant problem',sentence:'More buses can relieve traffic congestion.',sentenceZh:'增加公車可以緩解交通壅塞。',collocations:['relieve stress','relieve pain','relieve pressure'],tip:'relieve 的名詞是 relief；兩者都和「鬆一口氣」有關。',chapter:4},
+ {id:18,word:'urban',ipa:'/ˈɜːrbən/',pos:'adj.',zh:'都市的；城市的',def:'related to a city or town',sentence:'Urban gardens provide green space for residents.',sentenceZh:'都市花園為居民提供綠地。',collocations:['urban area','urban life','urban planning'],tip:'urban（都市的）常和 rural（鄉村的）相對。',chapter:4},
+ {id:19,word:'resident',ipa:'/ˈrezɪdənt/',pos:'n.',zh:'居民；住戶',def:'a person who lives in a particular place',sentence:'Every resident was invited to the town meeting.',sentenceZh:'每一位居民都受邀參加市民會議。',collocations:['local resident','city resident','permanent resident'],tip:'reside 是「居住」，住在那裡的人就是 resident。',chapter:4},
+ {id:20,word:'crucial',ipa:'/ˈkruːʃəl/',pos:'adj.',zh:'關鍵的；極重要的',def:'extremely important to the result of something',sentence:'Cooperation is crucial to the mission\'s success.',sentenceZh:'合作是任務成功的關鍵。',collocations:['crucial role','crucial decision','absolutely crucial'],tip:'crucial 源自「十字路口」的概念，代表決定方向的關鍵點。',chapter:4},
+ {id:21,word:'urgent',ipa:'/ˈɜːrdʒənt/',pos:'adj.',zh:'緊急的；迫切的',def:'needing immediate attention or action',sentence:'Protecting the wetland is an urgent task.',sentenceZh:'保護濕地是一項緊急任務。',collocations:['urgent need','urgent action','urgent message'],tip:'urgent 和 urge（催促）同源：需要立刻行動。',chapter:5},
+ {id:22,word:'enormous',ipa:'/ɪˈnɔːrməs/',pos:'adj.',zh:'巨大的；極多的',def:'extremely large in size, amount, or degree',sentence:'The campaign received an enormous amount of support.',sentenceZh:'這場行動獲得大量支持。',collocations:['enormous amount','enormous impact','enormous success'],tip:'把 enormous 想成「超出 normal（正常尺寸）」的巨大。',chapter:5},
+ {id:23,word:'mission',ipa:'/ˈmɪʃən/',pos:'n.',zh:'任務；使命',def:'an important job or purpose that someone is given',sentence:'Our mission is to restore the city garden.',sentenceZh:'我們的任務是讓城市花園恢復生機。',collocations:['complete a mission','rescue mission','mission statement'],tip:'遊戲中的任務、團隊的使命，都可以用 mission。',chapter:5},
+ {id:24,word:'fond',ipa:'/fɑːnd/',pos:'adj.',zh:'喜愛的；深情的',def:'having warm or loving feelings for someone or something',sentence:'Many residents are fond of the riverside path.',sentenceZh:'許多居民很喜愛河畔步道。',collocations:['be fond of','fond memory','grow fond of'],tip:'最常見句型是 be fond of + 名詞／V-ing，表示「喜愛……」。',chapter:5}
+];
+const CHAPTERS = [
+ {id:1,name:'成長草原',en:'Progress Meadow',icon:'🌼',color:'#b8e56c',desc:'從進步、保存到認同，建立第一批語意連結。'},
+ {id:2,name:'珍寶森林',en:'Treasure Woods',icon:'🌳',color:'#77d28b',desc:'辨認珍惜、取代、危及與保育行動。'},
+ {id:3,name:'運輸峽谷',en:'Transit Canyon',icon:'🚋',color:'#86d8f3',desc:'用位置、交通與時間完成城市路線。'},
+ {id:4,name:'都市湖區',en:'Urban Lake',icon:'🏙️',color:'#c2a7f2',desc:'用無價、緩解、居民與關鍵描述城市。'},
+ {id:5,name:'任務高峰',en:'Mission Ridge',icon:'⛰️',color:'#ffb27a',desc:'處理緊急、巨大、使命與喜愛的最終情境。'}
+];
+
+const defaultState = () => ({
+ version:1,name:'',sound:true,viewed:{},heard:{},stats:{},chapterBest:{},quizBest:0,quizAttempts:0,bestStreak:0,activities:[]
+});
+let state = loadState();
+let currentView='home', lessonChapter=0, practiceMode='meaning', practiceSession={right:0,total:0,streak:0}, currentPractice=null;
+let levelRun=null, quizRun=null;
+
+function loadState(){
+ try{const s=JSON.parse(localStorage.getItem('sproutWordQuestV1'));return {...defaultState(),...s};}catch(e){return defaultState();}
+}
+function saveState(){localStorage.setItem('sproutWordQuestV1',JSON.stringify(state));updateGlobalUI();}
+function statFor(id){if(!state.stats[id]) state.stats[id]={correct:0,wrong:0};return state.stats[id];}
+function mastery(id){const s=statFor(id);let score=(state.viewed[id]?14:0)+(state.heard[id]?10:0)+s.correct*18-s.wrong*7;return Math.max(0,Math.min(100,score));}
+function overallMastery(){return Math.round(WORDS.reduce((a,w)=>a+mastery(w.id),0)/WORDS.length)}
+function totals(){let correct=0,wrong=0;WORDS.forEach(w=>{const s=statFor(w.id);correct+=s.correct;wrong+=s.wrong});return {correct,wrong,total:correct+wrong,accuracy:(correct+wrong)?Math.round(correct/(correct+wrong)*100):0};}
+function addActivity(type,text,icon='🌱'){
+ state.activities.unshift({type,text,icon,time:new Date().toISOString()});state.activities=state.activities.slice(0,60);
+}
+function formatTime(iso){const d=new Date(iso);return d.toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+function escapeHTML(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b;}
+function sample(arr,n){return shuffle(arr).slice(0,n)}
+function pickWeightedWord(pool=WORDS){
+ const expanded=[];pool.forEach(w=>{const s=statFor(w.id);const weight=Math.max(1,3+s.wrong-s.correct);for(let i=0;i<Math.min(7,weight);i++)expanded.push(w)});return expanded[Math.floor(Math.random()*expanded.length)];
+}
+function beep(ok=true){
+ if(!state.sound) return;
+ try{const C=window.AudioContext||window.webkitAudioContext;const ctx=new C();const o=ctx.createOscillator(),g=ctx.createGain();o.type=ok?'sine':'triangle';o.frequency.setValueAtTime(ok?620:180,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(ok?880:120,ctx.currentTime+.16);g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.22);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.23);}catch(e){}
+}
+function speakWordSentence(id){const w=WORDS.find(x=>x.id===id);if(w)speak(w.sentence,w.id,.78);}
+function speak(text,wordId=null,rate=.84){
+ if(!('speechSynthesis' in window)){toast('這個瀏覽器不支援語音朗讀。');return}
+ window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;u.pitch=1.04;
+ const voices=window.speechSynthesis.getVoices();const preferred=voices.find(v=>v.lang==='en-US')||voices.find(v=>v.lang.startsWith('en'));if(preferred)u.voice=preferred;
+ speechSynthesis.speak(u);if(wordId){state.heard[wordId]=true;addActivity('audio',`聆聽 ${WORDS.find(w=>w.id===wordId).word} 的發音`,'🔊');saveState();}
+}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
+
+function go(view){
+ currentView=view;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view+'View'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+ const labels={home:'探險基地 / 今日任務',lesson:'單字培育所 / 24 字教學',practice:'練習花園 / 適性複習',map:'關卡地圖 / 五區任務',quiz:'總任務測驗 / 綜合應用',dashboard:'學習儀表板 / 成效分析'};document.getElementById('crumb').textContent=labels[view];
+ document.getElementById('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});
+ if(view==='lesson')renderLesson();if(view==='practice')renderPractice();if(view==='map')renderMap();if(view==='dashboard')renderDashboard();
+}
+function updateGlobalUI(){
+ const t=totals(),viewed=Object.keys(state.viewed).length,mastered=WORDS.filter(w=>mastery(w.id)>=70).length,p=overallMastery();
+ document.getElementById('sideProgressText').textContent=p+'%';document.getElementById('sideProgressBar').style.width=p+'%';
+ document.getElementById('profileName').textContent=state.name||'未命名探險員';document.getElementById('avatar').textContent=(state.name||'芽').trim().charAt(0).toUpperCase();
+ document.getElementById('soundToggle').textContent=state.sound?'🔊 音效開啟':'🔇 音效關閉';
+ document.getElementById('homeViewed').textContent=`${viewed} / 24`;document.getElementById('homeAccuracy').textContent=t.accuracy+'%';document.getElementById('homeMastered').textContent=mastered;document.getElementById('homeStreak').textContent=state.bestStreak||0;
+}
+function renderHome(){
+ document.getElementById('homeChapters').innerHTML=CHAPTERS.map(c=>`<button class="chapter-card" style="--chapter:${c.color}" data-home-chapter="${c.id}"><span class="num">${c.id}</span><h3>${c.icon} ${c.name}</h3><p>${c.desc}</p><i class="sprout"></i></button>`).join('');
+ document.querySelectorAll('[data-home-chapter]').forEach(b=>b.onclick=()=>{lessonChapter=Number(b.dataset.homeChapter);go('lesson')});
+}
+function renderLesson(){
+ const tabs=[{id:0,name:'全部 24 字'},...CHAPTERS.map(c=>({id:c.id,name:`${c.icon} ${c.name}`}))];
+ document.getElementById('lessonTabs').innerHTML=tabs.map(t=>`<button class="tab ${lessonChapter===t.id?'active':''}" data-chapter="${t.id}">${t.name}</button>`).join('');
+ document.querySelectorAll('#lessonTabs [data-chapter]').forEach(b=>b.onclick=()=>{lessonChapter=Number(b.dataset.chapter);renderLesson()});
+ const list=lessonChapter?WORDS.filter(w=>w.chapter===lessonChapter):WORDS;
+ document.getElementById('wordGrid').innerHTML=list.map(w=>`<button class="word-card" data-word="${w.id}" aria-label="查看 ${w.word} 詳細內容"><span class="id">${w.id}</span><span class="pos">${w.pos}</span><h3>${w.word}</h3><div class="zh">${w.zh}</div><div class="mini">${w.sentence}</div><div class="mastery-line"><span style="width:${mastery(w.id)}%"></span></div><span class="speak-mini" data-speak-word="${w.id}" title="播放發音">🔊</span></button>`).join('');
+ document.querySelectorAll('[data-word]').forEach(card=>card.onclick=e=>{if(e.target.closest('[data-speak-word]'))return;openWord(Number(card.dataset.word))});
+ document.querySelectorAll('[data-speak-word]').forEach(b=>b.onclick=e=>{e.stopPropagation();const w=WORDS.find(x=>x.id===Number(b.dataset.speakWord));speak(w.word,w.id)});
+}
+function openWord(id){
+ const w=WORDS.find(x=>x.id===id);state.viewed[id]=true;addActivity('lesson',`閱讀單字 ${w.word}`,'📖');saveState();
+ document.getElementById('modalContent').innerHTML=`<span class="pos">${w.pos}</span><h2 class="modal-word" id="modalWord">${w.word}</h2><div class="modal-ipa">${w.ipa}　${w.zh}</div><p style="font-size:17px;line-height:1.8">${w.def}</p><div class="cta-row"><button class="btn small primary" onclick="speak('${w.word}',${w.id})">🔊 單字發音</button><button class="btn small soft" onclick="speakWordSentence(${w.id})">🗣️ 例句朗讀</button></div><div class="example-box"><strong>${w.sentence}</strong><br><span style="color:var(--muted)">${w.sentenceZh}</span></div><div class="tip-box"><strong>🧠 記憶提示</strong><br>${w.tip}</div><h4>常用搭配</h4><div class="collocations">${w.collocations.map(c=>`<span class="chip">${c}</span>`).join('')}</div><div style="margin-top:20px"><button class="btn sun" onclick="closeWordAndPractice(${w.id})">用這個字練一題 →</button></div>`;
+ document.getElementById('wordModal').classList.add('open');
+}
+function closeWordAndPractice(id){document.getElementById('wordModal').classList.remove('open');practiceMode='cloze';go('practice');setTimeout(()=>newPracticeQuestion(WORDS.find(w=>w.id===id)),80)}
+
+function renderPractice(){
+ document.querySelectorAll('#practiceTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===practiceMode));
+ updatePracticeStats();newPracticeQuestion();
+}
+function updatePracticeStats(){const p=practiceSession;document.getElementById('practiceStreak').textContent=p.streak;document.getElementById('practiceAccuracy').textContent=p.total?Math.round(p.right/p.total*100)+'%':'0%';document.getElementById('practiceCount').textContent=p.total?`已完成 ${p.total} 題`:'尚未作答';}
+function newPracticeQuestion(forced=null){
+ const w=forced||pickWeightedWord();currentPractice={word:w,answered:false};const box=document.getElementById('practiceBox');
+ if(practiceMode==='meaning'){
+   const opts=shuffle([w,...sample(WORDS.filter(x=>x.id!==w.id),3)]);
+   box.innerHTML=`<div class="question-kicker">Meaning Match</div><h3>${w.zh}</h3><div class="hint">選出最符合中文意思的英文單字。</div><div class="options">${opts.map(x=>`<button class="option" data-answer="${x.id}">${x.word}</button>`).join('')}</div><div class="feedback" id="practiceFeedback"></div>`;
+ }
+ if(practiceMode==='listening'){
+   const opts=shuffle([w,...sample(WORDS.filter(x=>x.id!==w.id),3)]);
+   box.innerHTML=`<div class="question-kicker">Listening Bloom</div><h3>聽發音，選出正確單字</h3><div class="hint"><button class="btn sun" id="playListen">🔊 播放單字</button></div><div class="options">${opts.map(x=>`<button class="option" data-answer="${x.id}">${x.word}</button>`).join('')}</div><div class="feedback" id="practiceFeedback"></div>`;document.getElementById('playListen').onclick=()=>speak(w.word,w.id);setTimeout(()=>speak(w.word,w.id),250);
+ }
+ if(practiceMode==='cloze'){
+   const blank=w.sentence.replace(new RegExp(`\\b${w.word}\\b`,'i'),'_____');const opts=shuffle([w,...sample(WORDS.filter(x=>x.id!==w.id),3)]);
+   box.innerHTML=`<div class="question-kicker">Context Rescue</div><h3>${blank}</h3><div class="hint">依句意選出最適合填入空格的單字。<br>${w.sentenceZh}</div><div class="options">${opts.map(x=>`<button class="option" data-answer="${x.id}">${x.word}</button>`).join('')}</div><div class="feedback" id="practiceFeedback"></div>`;
+ }
+ if(practiceMode==='builder'){
+   const tokens=w.sentence.match(/[A-Za-z’']+|[.,!?]/g);currentPractice.tokens=tokens;currentPractice.chosen=[];
+   box.innerHTML=`<div class="question-kicker">Sentence Builder</div><h3>${w.zh}</h3><div class="hint">依照中文提示，把英文例句依序拼回來：${w.sentenceZh}</div><div class="builder-answer" id="builderAnswer"></div><div class="builder-pool" id="builderPool">${shuffle(tokens.map((t,i)=>({t,i}))).map(o=>`<button class="token" data-token-index="${o.i}">${o.t}</button>`).join('')}</div><div class="feedback" id="practiceFeedback"></div><div class="cta-row" style="justify-content:center"><button class="btn small soft" id="builderReset">重排</button><button class="btn small primary" id="builderCheck">檢查句子</button></div>`;
+   bindBuilder();return;
+ }
+ document.querySelectorAll('#practiceBox [data-answer]').forEach(b=>b.onclick=()=>answerPractice(Number(b.dataset.answer),b));
+}
+function answerPractice(id,button){
+ if(currentPractice.answered)return;currentPractice.answered=true;const w=currentPractice.word,ok=id===w.id;document.querySelectorAll('#practiceBox .option').forEach(b=>{b.disabled=true;if(Number(b.dataset.answer)===w.id)b.classList.add('correct')});if(!ok)button.classList.add('wrong');
+ recordAnswer(w.id,ok,'練習花園');const fb=document.getElementById('practiceFeedback');fb.className='feedback '+(ok?'good':'bad');fb.innerHTML=ok?`✅ 正確！<button class="btn small soft" onclick="speakWordSentence(${w.id})">朗讀例句</button>`:`🌧️ 再記一次：<strong>${w.word}</strong> = ${w.zh}`;
+ practiceSession.total++;if(ok){practiceSession.right++;practiceSession.streak++;state.bestStreak=Math.max(state.bestStreak,practiceSession.streak)}else practiceSession.streak=0;saveState();updatePracticeStats();setTimeout(()=>newPracticeQuestion(),ok?1200:1800);
+}
+function bindBuilder(){
+ const pool=document.getElementById('builderPool'),answer=document.getElementById('builderAnswer');
+ pool.querySelectorAll('.token').forEach(b=>b.onclick=()=>{answer.appendChild(b);currentPractice.chosen.push(Number(b.dataset.tokenIndex))});
+ document.getElementById('builderReset').onclick=()=>newPracticeQuestion(currentPractice.word);
+ document.getElementById('builderCheck').onclick=()=>{
+   if(currentPractice.answered)return;const built=[...answer.querySelectorAll('.token')].map(b=>b.textContent);if(built.length!==currentPractice.tokens.length){toast('請先使用全部字詞。');return}
+   const ok=built.join(' ') .replace(/\s+([.,!?])/g,'$1')===currentPractice.word.sentence;currentPractice.answered=true;recordAnswer(currentPractice.word.id,ok,'句子拼圖');practiceSession.total++;
+   if(ok){practiceSession.right++;practiceSession.streak++;state.bestStreak=Math.max(state.bestStreak,practiceSession.streak)}else practiceSession.streak=0;
+   const fb=document.getElementById('practiceFeedback');fb.className='feedback '+(ok?'good':'bad');fb.innerHTML=ok?`✅ 句子完成！ ${currentPractice.word.sentence}`:`正確句子：<strong>${currentPractice.word.sentence}</strong>`;beep(ok);saveState();updatePracticeStats();setTimeout(()=>newPracticeQuestion(),ok?1500:2400);
+ };
+}
+function recordAnswer(id,ok,source){const s=statFor(id);if(ok)s.correct++;else s.wrong++;const w=WORDS.find(x=>x.id===id);addActivity('answer',`${source}：${w.word} ${ok?'答對':'需再複習'}`,ok?'✅':'📝');beep(ok);}
+
+function renderMap(){
+ const holder=document.getElementById('levelNodes');holder.innerHTML=CHAPTERS.map(c=>{const prev=c.id===1?100:(state.chapterBest[c.id-1]||0);const unlocked=prev>=70;const best=state.chapterBest[c.id]||0;return `<button class="level-node ${unlocked?'':'locked'} ${best>=70?'complete':''}" data-level="${c.id}" ${unlocked?'':'disabled'}><span class="level-icon">${unlocked?c.icon:'🔒'}</span>第 ${c.id} 區<br>${c.name}<small>${unlocked?`最佳 ${best}%`:'上一區達 70% 解鎖'}</small></button>`}).join('');
+ holder.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>startLevel(Number(b.dataset.level)));
+}
+function startLevel(chapter){
+ const pool=WORDS.filter(w=>w.chapter===chapter);levelRun={chapter,index:0,score:0,questions:Array.from({length:6},(_,i)=>makeQuestion(pickWeightedWord(pool),i%3))};renderLevelQuestion();document.getElementById('levelModal').classList.add('open');
+}
+function makeQuestion(w,type=0){
+ if(type===0)return {w,type,prompt:w.zh,sub:'選出英文單字',options:shuffle([w,...sample(WORDS.filter(x=>x.id!==w.id),3)])};
+ if(type===1)return {w,type,prompt:w.sentence.replace(new RegExp(`\\b${w.word}\\b`,'i'),'_____'),sub:w.sentenceZh,options:shuffle([w,...sample(WORDS.filter(x=>x.id!==w.id),3)])};
+ return {w,type,prompt:'🔊 聽音辨字',sub:'按播放後選出正確單字',options:shuffle([w,...sample(WORDS.filter(x=>x.id!==w.id),3)])};
+}
+function renderLevelQuestion(){
+ const c=CHAPTERS[levelRun.chapter-1],q=levelRun.questions[levelRun.index];document.getElementById('levelContent').innerHTML=`<button class="modal-close" onclick="closeLevel()" aria-label="離開關卡">×</button><div class="question-kicker">${c.icon} ${c.name} · ${levelRun.index+1}/6</div><h2 style="font-size:30px;line-height:1.5">${q.prompt}</h2><p style="color:var(--muted)">${q.sub}</p>${q.type===2?'<button class="btn sun" id="levelSpeak">🔊 播放</button>':''}<div class="options">${q.options.map(o=>`<button class="option" data-level-answer="${o.id}">${o.word}</button>`).join('')}</div><div class="feedback" id="levelFeedback"></div>`;
+ if(q.type===2){document.getElementById('levelSpeak').onclick=()=>speak(q.w.word,q.w.id);setTimeout(()=>speak(q.w.word,q.w.id),200)}
+ document.querySelectorAll('[data-level-answer]').forEach(b=>b.onclick=()=>answerLevel(Number(b.dataset.levelAnswer),b));
+}
+function answerLevel(id,b){const q=levelRun.questions[levelRun.index],ok=id===q.w.id;document.querySelectorAll('[data-level-answer]').forEach(x=>{x.disabled=true;if(Number(x.dataset.levelAnswer)===q.w.id)x.classList.add('correct')});if(!ok)b.classList.add('wrong');if(ok)levelRun.score++;recordAnswer(q.w.id,ok,`第 ${levelRun.chapter} 區關卡`);saveState();const fb=document.getElementById('levelFeedback');fb.className='feedback '+(ok?'good':'bad');fb.textContent=ok?'芽苗收集成功！':'正確答案是 '+q.w.word;setTimeout(()=>{levelRun.index++;if(levelRun.index<6)renderLevelQuestion();else finishLevel()},1100)}
+function finishLevel(){const pct=Math.round(levelRun.score/6*100),c=CHAPTERS[levelRun.chapter-1];state.chapterBest[levelRun.chapter]=Math.max(state.chapterBest[levelRun.chapter]||0,pct);addActivity('level',`完成 ${c.name}，成績 ${pct}%`,'🗺️');saveState();document.getElementById('levelContent').innerHTML=`<button class="modal-close" onclick="closeLevel()">×</button><div style="text-align:center;padding:20px"><div style="font-size:64px">${pct>=70?'🌸':'🌱'}</div><h2>${c.name}任務完成</h2><div class="result-badge" style="--score:${pct}"><strong>${pct}%</strong></div><p style="color:var(--muted);line-height:1.8">${pct>=70?'通過！下一區已解鎖。':'還差一點。先到練習花園複習，再回來挑戰。'}</p><div class="cta-row" style="justify-content:center"><button class="btn primary" onclick="closeLevel()">回到地圖</button><button class="btn soft" onclick="closeLevel();go('practice')">前往練習</button></div></div>`;}
+function closeLevel(){document.getElementById('levelModal').classList.remove('open');renderMap()}
+
+function startQuiz(){
+ quizRun={index:0,score:0,questions:Array.from({length:20},(_,i)=>makeQuestion(pickWeightedWord(),i%3))};document.getElementById('quizIntro').classList.add('hidden');document.getElementById('quizResult').classList.add('hidden');document.getElementById('quizRun').classList.remove('hidden');renderQuizQuestion();
+}
+function renderQuizQuestion(){
+ const q=quizRun.questions[quizRun.index];document.getElementById('quizCounter').textContent=`${quizRun.index+1} / 20`;document.getElementById('quizBar').style.width=((quizRun.index)/20*100)+'%';document.getElementById('quizScore').textContent=quizRun.score;
+ document.getElementById('quizQuestion').innerHTML=`<div class="question-kicker">${q.type===0?'字義判斷':q.type===1?'句子應用':'聽力辨識'}</div><h3>${q.prompt}</h3><p style="color:var(--muted)">${q.sub}</p>${q.type===2?'<button class="btn sun" id="quizSpeak">🔊 播放單字</button>':''}<div class="options">${q.options.map(o=>`<button class="option" data-quiz-answer="${o.id}">${o.word}</button>`).join('')}</div><div class="feedback" id="quizFeedback"></div>`;
+ if(q.type===2){document.getElementById('quizSpeak').onclick=()=>speak(q.w.word,q.w.id);setTimeout(()=>speak(q.w.word,q.w.id),200)}document.querySelectorAll('[data-quiz-answer]').forEach(b=>b.onclick=()=>answerQuiz(Number(b.dataset.quizAnswer),b));
+}
+function answerQuiz(id,b){const q=quizRun.questions[quizRun.index],ok=id===q.w.id;document.querySelectorAll('[data-quiz-answer]').forEach(x=>{x.disabled=true;if(Number(x.dataset.quizAnswer)===q.w.id)x.classList.add('correct')});if(!ok)b.classList.add('wrong');if(ok)quizRun.score++;recordAnswer(q.w.id,ok,'總任務測驗');saveState();const fb=document.getElementById('quizFeedback');fb.className='feedback '+(ok?'good':'bad');fb.textContent=ok?'正確！':'正確答案：'+q.w.word;setTimeout(()=>{quizRun.index++;if(quizRun.index<20)renderQuizQuestion();else finishQuiz()},850)}
+function finishQuiz(){const pct=Math.round(quizRun.score/20*100);state.quizBest=Math.max(state.quizBest||0,pct);state.quizAttempts=(state.quizAttempts||0)+1;addActivity('quiz',`完成總任務測驗：${pct}%`,'🏆');saveState();document.getElementById('quizRun').classList.add('hidden');const result=document.getElementById('quizResult');result.classList.remove('hidden');result.innerHTML=`<div style="font-size:64px">${pct>=90?'🏆':pct>=70?'🌟':'🌱'}</div><h2>總任務完成</h2><div class="result-badge" style="--score:${pct}"><strong>${pct}%</strong></div><p style="color:var(--muted);line-height:1.8">${pct>=90?'城市已盛開！你能在不同情境中靈活運用單字。':pct>=70?'城市恢復生機。再針對弱項練習，就能達到精熟。':'先查看儀表板的弱項，再回到練習花園。'}</p><div class="cta-row" style="justify-content:center"><button class="btn primary" onclick="startQuiz()">再測一次</button><button class="btn soft" onclick="go('dashboard')">查看儀表板</button></div>`;}
+
+function renderDashboard(){
+ const t=totals(),p=overallMastery();document.getElementById('dashAnswers').textContent=t.total;document.getElementById('dashAccuracy').textContent=t.accuracy+'%';document.getElementById('dashQuizBest').textContent=(state.quizBest||0)+'%';document.getElementById('dashActivities').textContent=state.activities.length;
+ document.getElementById('masteryRing').style.setProperty('--p',p);document.getElementById('masteryRingText').textContent=p+'%';document.getElementById('masteryMessage').textContent=p>=80?'城市花園茂盛成長':p>=50?'芽苗隊正在擴張':'芽苗剛剛發芽';
+ document.getElementById('chapterBars').innerHTML=CHAPTERS.map(c=>{const ws=WORDS.filter(w=>w.chapter===c.id);const avg=Math.round(ws.reduce((a,w)=>a+mastery(w.id),0)/ws.length);return `<div class="chapter-bar"><strong>${c.name}</strong><div class="track"><div class="fill" style="--bar-color:${c.color};width:${avg}%"></div></div><span>${avg}%</span></div>`}).join('');
+ document.getElementById('masteryTable').innerHTML=WORDS.map(w=>`<div class="mastery-row"><strong title="${w.word}">${w.id}. ${w.word}</strong><div class="meter"><span style="width:${mastery(w.id)}%"></span></div><span>${mastery(w.id)}%</span></div>`).join('');
+ const list=state.activities.slice(0,15);document.getElementById('activityList').innerHTML=list.length?list.map(a=>`<div class="activity"><div class="dot">${a.icon}</div><div><strong>${escapeHTML(a.text)}</strong><small>${formatTime(a.time)}</small></div></div>`).join(''):'<div class="empty">尚無紀錄，先從單字培育所開始。</div>';
+}
+
+function setup(){
+ renderHome();updateGlobalUI();renderLesson();
+ document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>go(b.dataset.view));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ document.getElementById('startAdventure').onclick=()=>{if(!state.name)openName();else go('lesson')};document.getElementById('editName').onclick=openName;document.getElementById('mobileMenu').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
+ document.getElementById('soundToggle').onclick=()=>{state.sound=!state.sound;saveState();beep(true)};
+ document.getElementById('speakChapter').onclick=()=>{const list=lessonChapter?WORDS.filter(w=>w.chapter===lessonChapter):WORDS;speak(list.map(w=>w.word).join('. '),null,.74)};
+ document.getElementById('closeModal').onclick=()=>document.getElementById('wordModal').classList.remove('open');document.getElementById('wordModal').onclick=e=>{if(e.target.id==='wordModal')e.currentTarget.classList.remove('open')};
+ document.querySelectorAll('#practiceTabs .tab').forEach(b=>b.onclick=()=>{practiceMode=b.dataset.mode;document.querySelectorAll('#practiceTabs .tab').forEach(x=>x.classList.toggle('active',x===b));newPracticeQuestion()});
+ document.getElementById('beginQuiz').onclick=startQuiz;document.getElementById('exportData').onclick=exportData;document.getElementById('resetData').onclick=resetData;
+ document.getElementById('saveName').onclick=saveName;document.querySelectorAll('[data-close-name]').forEach(b=>b.onclick=()=>document.getElementById('nameModal').classList.remove('open'));
+ setInterval(()=>{const w=WORDS[Math.floor(Math.random()*WORDS.length)];document.getElementById('orbitWord').textContent=w.word},3400);
+ if(!state.name)setTimeout(openName,500);
+}
+function openName(){document.getElementById('nameInput').value=state.name||'';document.getElementById('nameModal').classList.add('open');setTimeout(()=>document.getElementById('nameInput').focus(),100)}
+function saveName(){const v=document.getElementById('nameInput').value.trim();if(!v){toast('請輸入名稱。');return}state.name=v;addActivity('profile',`探險員名稱設定為 ${v}`,'👤');saveState();document.getElementById('nameModal').classList.remove('open');toast(`歡迎，${v}！`)}
+function exportData(){const data={exportedAt:new Date().toISOString(),student:state.name||'未命名',summary:{...totals(),overallMastery:overallMastery(),quizBest:state.quizBest},wordMastery:WORDS.map(w=>({id:w.id,word:w.word,mastery:mastery(w.id),...statFor(w.id)})),raw:state};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`芽語探險_${state.name||'學習紀錄'}.json`;a.click();URL.revokeObjectURL(a.href);toast('學習紀錄已匯出。')}
+function resetData(){if(!confirm('確定要清除所有學習紀錄嗎？此動作無法復原。'))return;state=defaultState();localStorage.removeItem('sproutWordQuestV1');practiceSession={right:0,total:0,streak:0};saveState();renderHome();renderDashboard();go('home');openName();}
+
+setup();
+</script>
+</body>
+</html>
